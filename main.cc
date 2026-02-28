@@ -45,9 +45,16 @@ int main(void) {
         res.set_content(buf, "text/html");
     });
 
-
-    svr.Get("/callback", [](const httplib::Request &, httplib::Response &res) {
-        res.set_content("test", "text/plain");
+    svr.Get("/callback", [](const httplib::Request &req, httplib::Response &res) {
+        if (req.has_param("code")) {
+            auto code = req.get_param_value("code");
+            std::cout << "Received authorization code: " << code << std::endl;
+            res.set_content("Successfully received authorization code. You may close this window.", "text/plain");
+        } else {
+            res.status = 400;
+            res.set_content("Error: No 'code' parameter found in request.", "text/plain");
+            std::cerr << "Error: No 'code' parameter in /callback request" << std::endl;
+        }
     });
 
 
